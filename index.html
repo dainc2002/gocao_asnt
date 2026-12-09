@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự án Ánh sáng nông thôn - Thôn Gò Cao</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#202124;background:#fff;font-size:16px}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  h1{font-size:20px;margin:4px 0 2px}
+  .sub{color:#5f6368;font-size:14px;margin:0 0 14px;line-height:1.5}
+  .stats{border:1px solid #dadce0;border-radius:8px;margin-bottom:14px}
+  .stat{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+  .stat+.stat{border-top:1px solid #eee}
+  .stat .l{color:#5f6368}
+  .stat .v{font-size:17px;font-weight:700}
+  .stat.con{background:#f3faf5}
+  .stat.con .v{color:#137333}
+  .search{position:sticky;top:0;background:#fff;padding:6px 0 8px;z-index:2}
+  input{width:100%;font-size:17px;padding:12px 14px;border:1px solid #9aa0a6;border-radius:8px;outline:none}
+  input:focus{border-color:#1a73e8}
+  .tabs{display:flex;gap:8px;margin-top:8px}
+  .tab{flex:1;padding:9px;border:1px solid #dadce0;background:#fff;border-radius:8px;font-size:15px;color:#3c4043}
+  .tab.on{background:#202124;color:#fff;border-color:#202124}
+  .sum{font-size:14px;color:#5f6368;margin:12px 2px 6px}
+  .sum b{color:#202124}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #eee}
+  .row .n{font-weight:600}
+  .row .m{font-size:13px;color:#5f6368;margin-top:3px;line-height:1.4}
+  .row .a{font-weight:700;white-space:nowrap}
+  .row a{color:#1a73e8;text-decoration:none}
+  .empty{color:#5f6368;text-align:center;padding:30px 0}
+  .foot{color:#80868b;font-size:12px;text-align:center;margin-top:20px}
+</style></head><body><div class="wrap">
+  <h1 id="ten">Dự án Ánh sáng nông thôn - Thôn Gò Cao</h1>
+  <div id="loading" class="empty">Đang tải số liệu…</div>
+  <div id="app" style="display:none">
+  <p class="sub" id="sub"></p>
+  <div class="stats">
+    <div class="stat"><div class="l">Tổng thu</div><div class="v" id="thu"></div></div>
+    <div class="stat"><div class="l">Đã chi</div><div class="v" id="chi"></div></div>
+    <div class="stat con"><div class="l">Còn lại</div><div class="v" id="con"></div></div>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Gõ tên hoặc số tiền để tìm…" autocomplete="off">
+    <div class="tabs">
+      <button class="tab on" data-t="ungHo" id="t1"></button>
+      <button class="tab" data-t="chi" id="t2"></button>
+    </div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div id="list"></div>
+  <div class="foot" id="foot"></div>
+  </div>
+</div>
+<script>
+  var API = 'https://script.google.com/macros/s/AKfycbz9TJ1sU1kl35QX4Ng7b-vfpWulT5MhT1-xY0Rp5SRI0LldoTxEV5f-I2k6ssPFVZqR/exec?json=1';
+  function init(D) {
+  $('loading').style.display = 'none'; $('app').style.display = '';
+  var tab = 'ungHo';
+  var money = function (n) { return n.toLocaleString('vi-VN') + ' ₫'; };
+  var norm = function (s) {
+    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+  };
+  var esc = function (s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var total = function (a) { return a.reduce(function (s, r) { return s + r.tien; }, 0); };
+
+  var tongThu = total(D.ungHo), tongChi = total(D.chi);
+  $('ten').textContent = D.ten || 'Sao kê quỹ ủng hộ';
+  var sub = [];
+  if (D.stk) sub.push('Tài khoản: ' + D.stk);
+  if (D.lienHe) sub.push('Liên hệ: ' + D.lienHe);
+  $('sub').innerHTML = sub.map(esc).join('<br>');
+  $('thu').textContent = money(tongThu);
+  $('chi').textContent = money(tongChi);
+  $('con').textContent = money(tongThu - tongChi);
+  $('t1').textContent = 'Ủng hộ (' + D.ungHo.length + ')';
+  $('t2').textContent = 'Khoản chi (' + D.chi.length + ')';
+  $('foot').textContent = 'Số liệu lấy lúc ' + D.capNhat + '. Thấy sai sót xin báo người phụ trách.';
+
+  D.ungHo.forEach(function (r) { r._k = norm([r.ten, r.ghiChu, r.ngay, r.hinhThuc].join(' ')); });
+  D.chi.forEach(function (r) { r._k = norm([r.noiDung, r.hangMuc, r.nguoiNhan, r.ghiChu, r.ngay].join(' ')); });
+
+  function match(r, q) {
+    if (!q) return true;
+    var digits = q.replace(/[.,\s₫d]/g, '');
+    if (/^\d+$/.test(digits)) {
+      var n = parseInt(digits, 10);
+      if (String(r.tien).indexOf(digits) === 0 || r.tien === n * 1000 || r.tien === n * 1000000) return true;
+    }
+    var k = ' ' + r._k.replace(/[()]/g, ' ');
+    return q.split(/\s+/).every(function (w) { return k.indexOf(' ' + w) >= 0; });
+  }
+
+  function render() {
+    var q = norm($('q').value);
+    var src = D[tab];
+    var rs = src.filter(function (r) { return match(r, q); });
+    var label = tab === 'ungHo' ? 'lượt ủng hộ' : 'khoản chi';
+    $('sum').innerHTML = q
+      ? 'Tìm thấy <b>' + rs.length + '</b> ' + label + ', cộng <b>' + money(total(rs)) + '</b>'
+      : '<b>' + rs.length + '</b> ' + label;
+    if (!rs.length) { $('list').innerHTML = '<div class="empty">Không tìm thấy. Thử gõ ít chữ hơn, ví dụ chỉ một tên.</div>'; return; }
+    $('list').innerHTML = rs.map(function (r) {
+      if (tab === 'ungHo') {
+        var m = [r.ngay, r.hinhThuc, r.ghiChu].filter(Boolean).map(esc).join(' · ');
+        return '<div class="row"><div><div class="n">' + esc(r.ten) + '</div>' + (m ? '<div class="m">' + m + '</div>' : '') +
+               '</div><div class="a">' + money(r.tien) + '</div></div>';
+      }
+      var m2 = [r.ngay, r.hangMuc, r.nguoiNhan, r.ghiChu].filter(Boolean).map(esc).join(' · ');
+      var link = /^https?:\/\//.test(r.chungTu) ? ' · <a href="' + esc(r.chungTu) + '" target="_blank" rel="noopener">Xem chứng từ</a>' : '';
+      return '<div class="row"><div><div class="n">' + esc(r.noiDung) + '</div><div class="m">' + m2 + link + '</div>' +
+             '</div><div class="a">' + money(r.tien) + '</div></div>';
+    }).join('');
+  }
+
+  $('q').addEventListener('input', render);
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () {
+      tab = b.getAttribute('data-t');
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.toggle('on', x === b); });
+      $('q').placeholder = tab === 'ungHo' ? 'Gõ tên hoặc số tiền để tìm…' : 'Gõ nội dung chi để tìm…';
+      render();
+    });
+  });
+  render();
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  fetch(API).then(function (r) { return r.json(); }).then(init).catch(function () {
+    $('loading').textContent = 'Không tải được số liệu. Kiểm tra mạng rồi tải lại trang.';
+  });
+</script></body></html>
