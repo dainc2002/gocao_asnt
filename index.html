@@ -23,7 +23,9 @@
   .tab.on{background:#202124;color:#fff;border-color:#202124}
   .sum{font-size:14px;color:#5f6368;margin:12px 2px 6px}
   .sum b{color:#202124}
-  .row{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #eee}
+  .row{display:flex;gap:8px;padding:11px 2px;border-bottom:1px solid #eee}
+  .row .s{flex:0 0 30px;color:#80868b;font-size:14px;padding-top:1px}
+  .row .b{flex:1;min-width:0}
   .row .n{font-weight:600}
   .row .m{font-size:13px;color:#5f6368;margin-top:3px;line-height:1.4}
   .row .a{font-weight:700;white-space:nowrap}
@@ -108,12 +110,12 @@
     $('list').innerHTML = rs.map(function (r) {
       if (tab === 'ungHo') {
         var m = [r.ngay, r.hinhThuc, r.ghiChu].filter(Boolean).map(esc).join(' · ');
-        return '<div class="row"><div><div class="n">' + esc(r.ten) + '</div>' + (m ? '<div class="m">' + m + '</div>' : '') +
+        return '<div class="row"><div class="s">' + esc(r.stt) + '</div><div class="b"><div class="n">' + esc(r.ten) + '</div>' + (m ? '<div class="m">' + m + '</div>' : '') +
                '</div><div class="a">' + money(r.tien) + '</div></div>';
       }
       var m2 = [r.ngay, r.hangMuc, r.nguoiNhan, r.ghiChu].filter(Boolean).map(esc).join(' · ');
       var link = /^https?:\/\//.test(r.chungTu) ? ' · <a href="' + esc(r.chungTu) + '" target="_blank" rel="noopener">Xem chứng từ</a>' : '';
-      return '<div class="row"><div><div class="n">' + esc(r.noiDung) + '</div><div class="m">' + m2 + link + '</div>' +
+      return '<div class="row"><div class="s">' + esc(r.stt) + '</div><div class="b"><div class="n">' + esc(r.noiDung) + '</div><div class="m">' + m2 + link + '</div>' +
              '</div><div class="a">' + money(r.tien) + '</div></div>';
     }).join('');
   }
