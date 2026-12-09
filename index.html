@@ -23,6 +23,7 @@
   .tab.on{background:#202124;color:#fff;border-color:#202124}
   .sum{font-size:14px;color:#5f6368;margin:12px 2px 6px}
   .sum b{color:#202124}
+  .sum{line-height:1.5}
   .row{display:flex;gap:8px;padding:11px 2px;border-bottom:1px solid #eee}
   .row .s{flex:0 0 30px;color:#80868b;font-size:14px;padding-top:1px}
   .row .b{flex:1;min-width:0}
@@ -80,7 +81,7 @@
   $('thu').textContent = money(tongThu);
   $('chi').textContent = money(tongChi);
   $('con').textContent = money(tongThu - tongChi);
-  $('t1').textContent = 'Ủng hộ (' + D.ungHo.length + ')';
+  $('t1').textContent = 'Ghi danh (' + D.ungHo.length + ')';
   $('t2').textContent = 'Khoản chi (' + D.chi.length + ')';
   $('foot').textContent = 'Số liệu lấy lúc ' + D.capNhat + '. Thấy sai sót xin báo người phụ trách.';
 
@@ -105,7 +106,7 @@
     var label = tab === 'ungHo' ? 'lượt ủng hộ' : 'khoản chi';
     $('sum').innerHTML = q
       ? 'Tìm thấy <b>' + rs.length + '</b> ' + label + ', cộng <b>' + money(total(rs)) + '</b>'
-      : '<b>' + rs.length + '</b> ' + label;
+      : (tab === 'ungHo' ? 'Mỗi đóng góp là một ngọn đèn cho đường làng. Xin chân thành cảm ơn!' : '<b>' + rs.length + '</b> ' + label);
     if (!rs.length) { $('list').innerHTML = '<div class="empty">Không tìm thấy. Thử gõ ít chữ hơn, ví dụ chỉ một tên.</div>'; return; }
     $('list').innerHTML = rs.map(function (r) {
       if (tab === 'ungHo') {
