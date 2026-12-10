@@ -133,7 +133,12 @@
   render();
   }
   var $ = function (id) { return document.getElementById(id); };
-  fetch(API).then(function (r) { return r.json(); }).then(init).catch(function () {
+  var vid = '';
+  try {
+    vid = localStorage.getItem('vid') || '';
+    if (!vid) { vid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('vid', vid); }
+  } catch (e) {}
+  fetch(API + '&v=' + vid).then(function (r) { return r.json(); }).then(init).catch(function () {
     $('loading').textContent = 'Không tải được số liệu. Kiểm tra mạng rồi tải lại trang.';
   });
 </script></body></html>
