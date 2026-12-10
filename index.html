@@ -32,7 +32,7 @@
   .row .a{font-weight:700;white-space:nowrap}
   .row a{color:#1a73e8;text-decoration:none}
   .empty{color:#5f6368;text-align:center;padding:30px 0}
-  .foot{color:#80868b;font-size:12px;text-align:center;margin-top:20px}
+  .foot{color:#80868b;font-size:12px;text-align:center;margin-top:20px;line-height:1.6}
 </style></head><body><div class="wrap">
   <h1 id="ten">Dự án Ánh sáng nông thôn - Thôn Gò Cao</h1>
   <div id="loading" class="empty">Đang tải số liệu…</div>
@@ -83,7 +83,7 @@
   $('con').textContent = money(tongThu - tongChi);
   $('t1').textContent = 'Ghi danh (' + D.ungHo.length + ')';
   $('t2').textContent = 'Khoản chi (' + D.chi.length + ')';
-  $('foot').textContent = 'Số liệu lấy lúc ' + D.capNhat + '. Thấy sai sót xin báo người phụ trách.';
+  $('foot').innerHTML = esc('Số liệu lấy lúc ' + D.capNhat + '. Thấy sai sót xin báo người phụ trách.') + (D.luotXem ? '<br>Trang đã có ' + Number(D.luotXem).toLocaleString('vi-VN') + ' lượt xem' : '');
 
   D.ungHo.forEach(function (r) { r._k = norm([r.ten, r.ghiChu, r.ngay, r.hinhThuc].join(' ')); });
   D.chi.forEach(function (r) { r._k = norm([r.noiDung, r.hangMuc, r.nguoiNhan, r.ghiChu, r.ngay].join(' ')); });
