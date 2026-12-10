@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>Ánh sáng nông thôn - Thôn Gò Cao</title>
 <style>
   *{box-sizing:border-box}
@@ -67,10 +69,9 @@
   </div>
 </div>
 <script>
-  var API = 'https://script.google.com/macros/s/AKfycbz9TJ1sU1kl35QX4Ng7b-vfpWulT5MhT1-xY0Rp5SRI0LldoTxEV5f-I2k6ssPFVZqR/exec?json=1';
-  function init(D) {
-  $('loading').style.display = 'none'; $('app').style.display = '';
-  var tab = 'ungHo', anim = true;
+  var API = 'https://script.google.com/macros/s/AKfycbz9TJ1sU1kl35QX4Ng7b-vfpWulT5MhT1-xY0Rp5SRI0LldoTxEV5f-I2k6ssPFVZqR/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var giam = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var money = function (n) { return n.toLocaleString('vi-VN') + ' ₫'; };
   var norm = function (s) {
     return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -82,31 +83,59 @@
     });
   };
   var total = function (a) { return a.reduce(function (s, r) { return s + r.tien; }, 0); };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
 
-  var tongThu = total(D.ungHo), tongChi = total(D.chi);
-  $('ten').textContent = D.ten || 'Sao kê quỹ ủng hộ';
-  var sub = [];
-  if (D.stk) sub.push('Tài khoản: ' + D.stk);
-  if (D.lienHe) sub.push('Liên hệ: ' + D.lienHe);
-  $('sub').innerHTML = sub.map(esc).join('<br>');
-  var dem = function (id, n) {
-    var el = $(id), t0 = null, dur = 1200;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = money(n); return; }
+  var D = null, tab = 'ungHo', anim = true, daVe = false, luotXem = 0;
+
+  function dem(id, n, chay) {
+    var el = $(id), lan = (el._lan || 0) + 1;
+    el._lan = lan;
+    if (!chay || giam) { el.textContent = money(n); return; }
+    var t0 = null, dur = 1200;
     (function step(t) {
+      if (el._lan !== lan) return;
       if (!t0) t0 = t;
       var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
       el.textContent = money(Math.round(n * e));
       if (p < 1) requestAnimationFrame(step);
     })(performance.now());
-    setTimeout(function () { el.textContent = money(n); }, dur + 300);
-  };
-  dem('thu', tongThu); dem('chi', tongChi); dem('con', tongThu - tongChi);
-  $('t1').textContent = 'Ghi danh (' + D.ungHo.length + ')';
-  $('t2').textContent = 'Khoản chi (' + D.chi.length + ')';
-  $('foot').innerHTML = esc('Số liệu lấy lúc ' + D.capNhat + '. Thấy sai sót xin báo người phụ trách.') + (D.luotXem ? '<br>Trang đã có ' + Number(D.luotXem).toLocaleString('vi-VN') + ' lượt xem' : '');
+    setTimeout(function () { if (el._lan === lan) el.textContent = money(n); }, dur + 300);
+  }
 
-  D.ungHo.forEach(function (r) { r._k = norm([r.ten, r.ghiChu, r.ngay, r.hinhThuc].join(' ')); });
-  D.chi.forEach(function (r) { r._k = norm([r.noiDung, r.hangMuc, r.nguoiNhan, r.ghiChu, r.ngay].join(' ')); });
+  function veFoot() {
+    if (!D) return;
+    $('foot').innerHTML = esc('Số liệu lấy lúc ' + D.capNhat + '. Thấy sai sót xin báo người phụ trách.') +
+      (luotXem ? '<br>Trang đã có ' + Number(luotXem).toLocaleString('vi-VN') + ' lượt xem' : '');
+  }
+
+  // Vẽ trang từ số liệu. Lần đầu có hiệu ứng; các lần sau (số liệu mới về) chỉ cập nhật lặng lẽ.
+  function hien(data) {
+    var lanDau = !daVe;
+    var cu = D ? JSON.stringify([D.ungHo, D.chi, D.ten, D.stk, D.lienHe]) : '';
+    D = data;
+    D.ungHo.forEach(function (r) { r._k = norm([r.ten, r.ghiChu, r.ngay, r.hinhThuc].join(' ')); });
+    D.chi.forEach(function (r) { r._k = norm([r.noiDung, r.hangMuc, r.nguoiNhan, r.ghiChu, r.ngay].join(' ')); });
+    veFoot();
+    if (!lanDau && cu === JSON.stringify([D.ungHo, D.chi, D.ten, D.stk, D.lienHe])) return;
+    daVe = true;
+    $('loading').style.display = 'none'; $('app').style.display = '';
+    var tongThu = total(D.ungHo), tongChi = total(D.chi);
+    $('ten').textContent = D.ten || 'Sao kê quỹ ủng hộ';
+    document.title = D.ten || document.title;
+    var sub = [];
+    if (D.stk) sub.push('Tài khoản: ' + D.stk);
+    if (D.lienHe) sub.push('Liên hệ: ' + D.lienHe);
+    $('sub').innerHTML = sub.map(esc).join('<br>');
+    dem('thu', tongThu, lanDau); dem('chi', tongChi, lanDau); dem('con', tongThu - tongChi, lanDau);
+    $('t1').textContent = 'Ghi danh (' + D.ungHo.length + ')';
+    $('t2').textContent = 'Khoản chi (' + D.chi.length + ')';
+    anim = lanDau;
+    render();
+    if (lanDau) setTimeout(phaoHoa, 400);
+  }
 
   function match(r, q) {
     if (!q) return true;
@@ -120,9 +149,9 @@
   }
 
   function render() {
+    if (!D) return;
     var q = norm($('q').value);
-    var src = D[tab];
-    var rs = src.filter(function (r) { return match(r, q); });
+    var rs = D[tab].filter(function (r) { return match(r, q); });
     var label = tab === 'ungHo' ? 'lượt ủng hộ' : 'khoản chi';
     $('sum').innerHTML = q
       ? 'Tìm thấy <b>' + rs.length + '</b> ' + label + ', cộng <b>' + money(total(rs)) + '</b>'
@@ -143,7 +172,8 @@
     }).join('');
   }
 
-  $('q').addEventListener('input', render);
+  var hen = null;
+  $('q').addEventListener('input', function () { clearTimeout(hen); hen = setTimeout(render, 80); });
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
     b.addEventListener('click', function () {
       tab = b.getAttribute('data-t');
@@ -153,18 +183,15 @@
       render();
     });
   });
-  render();
-  setTimeout(phaoHoa, 400);
-  }
 
   function phaoHoa() {
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (giam) return;
     var cv = $('fw'), cx = cv.getContext && cv.getContext('2d');
     if (!cx) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
     var mau = ['#f9ab00', '#e8710a', '#d93025', '#e52592', '#1e8e3e', '#1a73e8'];
-    var ps = [], lanBan = 0, tong = 5, t0 = performance.now(), last = t0, ketThuc = 0;
+    var ps = [], lanBan = 0, tong = 5, t0 = performance.now(), last = t0;
     function ban() {
       var x = W * (0.2 + Math.random() * 0.6), y = H * (0.12 + Math.random() * 0.25);
       var c = mau[Math.floor(Math.random() * mau.length)], n = 28 + Math.floor(Math.random() * 10);
@@ -177,12 +204,13 @@
       var dt = Math.min(3, (t - last) / 16.7); last = t;
       if (lanBan < tong && t - t0 > lanBan * 550) { ban(); lanBan++; }
       cx.clearRect(0, 0, W, H);
+      cx.lineWidth = 2.2; cx.lineCap = 'round';
       for (var i = ps.length - 1; i >= 0; i--) {
         var p = ps[i];
         p.vx *= Math.pow(0.97, dt); p.vy = p.vy * Math.pow(0.97, dt) + 0.035 * dt;
         p.x += p.vx * dt; p.y += p.vy * dt; p.a -= 0.012 * dt;
         if (p.a <= 0) { ps.splice(i, 1); continue; }
-        cx.globalAlpha = p.a; cx.strokeStyle = p.c; cx.lineWidth = 2.2; cx.lineCap = 'round';
+        cx.globalAlpha = p.a; cx.strokeStyle = p.c;
         cx.beginPath(); cx.moveTo(p.x - p.vx * 3, p.y - p.vy * 3); cx.lineTo(p.x, p.y); cx.stroke();
       }
       if (ps.length || lanBan < tong) requestAnimationFrame(ve);
@@ -190,16 +218,37 @@
     })(t0);
     setTimeout(function () { cv.style.display = 'none'; }, 9000);
   }
-  var $ = function (id) { return document.getElementById(id); };
+
   var lampHtml = '';
   for (var li = 0; li < 12; li++) lampHtml += '<div class="lamp" style="--i:' + li + ';--d:' + (1.6 + Math.random() * 1.8).toFixed(2) + 's;--r:' + (Math.random() * 1.5).toFixed(2) + 's"></div>';
   $('lamps').innerHTML = lampHtml;
-  var vid = '';
-  try {
-    vid = localStorage.getItem('vid') || '';
-    if (!vid) { vid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('vid', vid); }
-  } catch (e) {}
-  fetch(API + '&v=' + vid).then(function (r) { return r.json(); }).then(init).catch(function () {
-    $('loading').textContent = 'Không tải được số liệu. Kiểm tra mạng rồi tải lại trang.';
-  });
+
+  var vid = store.get('vid') || '';
+  if (!vid) { vid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set('vid', vid); }
+  luotXem = Number(store.get('luotXem')) || 0;
+
+  // 1) Hiện ngay số liệu lần trước (nếu có) để không phải chờ.
+  var cache = store.get('soLieu');
+  if (cache) { try { hien(JSON.parse(cache)); } catch (e) {} }
+
+  // 2) Lấy số liệu mới nhất; về đến nơi thì cập nhật lặng lẽ.
+  var layLoi = 0;
+  function laySoLieu() {
+    fetch(API + '?json=1').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ungHo) throw 0;
+      store.set('soLieu', JSON.stringify(d));
+      hien(d);
+    }).catch(function () {
+      if (++layLoi < 3) { setTimeout(laySoLieu, 1500 * layLoi); return; }
+      if (!daVe) $('loading').textContent = 'Không tải được số liệu. Kiểm tra mạng rồi tải lại trang.';
+    });
+  }
+  laySoLieu();
+
+  // 3) Đếm lượt xem chạy ngầm, không làm chậm trang.
+  setTimeout(function () {
+    fetch(API + '?log=1&v=' + encodeURIComponent(vid)).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.luotXem) { luotXem = d.luotXem; store.set('luotXem', String(luotXem)); veFoot(); }
+    }).catch(function () {});
+  }, 600);
 </script></body></html>
