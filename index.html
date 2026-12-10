@@ -96,6 +96,7 @@
       el.textContent = money(Math.round(n * e));
       if (p < 1) requestAnimationFrame(step);
     })(performance.now());
+    setTimeout(function () { el.textContent = money(n); }, dur + 300);
   };
   dem('thu', tongThu); dem('chi', tongChi); dem('con', tongThu - tongChi);
   $('t1').textContent = 'Ghi danh (' + D.ungHo.length + ')';
