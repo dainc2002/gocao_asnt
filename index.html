@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sao kê công khai tiền ủng hộ và các khoản chi để thắp sáng đường làng Thôn Gò Cao. Gõ tên hoặc số tiền để tra cứu.">
+<meta property="og:title" content="Ánh sáng nông thôn - Thôn Gò Cao">
+<meta property="og:description" content="Sao kê công khai tiền ủng hộ và các khoản chi. Gõ tên để tra cứu.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dainc2002.github.io/gocao_asnt/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M17 8h9l5 23H12z' fill='%23fbbc04' opacity='.5'/%3E%3Cpath d='M7 31V11q0-6 6-6h6' fill='none' stroke='%235f6368' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='16' y='3' width='13' height='5' rx='2.5' fill='%233c4043'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>Ánh sáng nông thôn - Thôn Gò Cao</title>
@@ -41,30 +47,32 @@
   .lamps .sang{opacity:0;animation:bat .9s linear forwards,tho var(--d,2.4s) ease-in-out infinite alternate;animation-delay:var(--t0,0s),var(--t1,1s)}
   @keyframes bat{0%{opacity:0}8%{opacity:.85}12%{opacity:.1}22%{opacity:1}27%{opacity:.35}42%,100%{opacity:1}}
   @keyframes tho{from{opacity:1}to{opacity:.7}}
+  .sk{display:inline-block;height:14px;border-radius:7px;vertical-align:middle;background:linear-gradient(90deg,#eceef1 25%,#f6f7f8 37%,#eceef1 63%);background-size:400% 100%;animation:sk 1.4s ease infinite}
+  .sk.sm{height:10px;margin-top:8px}
+  @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
   #fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
   .fade{opacity:0;transform:translateY(6px);animation:fi .35s ease-out forwards}
   @keyframes fi{to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.lamps .sang,.fade{animation:none!important;opacity:1;transform:none}#fw{display:none}}
+  @media (prefers-reduced-motion:reduce){.sk{animation:none}.lamps .sang,.fade{animation:none!important;opacity:1;transform:none}#fw{display:none}}
 </style></head><body><canvas id="fw"></canvas><div class="wrap">
   <h1 id="ten">Ánh sáng nông thôn - Thôn Gò Cao</h1>
   <div class="lamps" id="lamps"></div>
-  <div id="loading" class="empty">Đang tải số liệu…</div>
-  <div id="app" style="display:none">
+  <div id="app">
   <p class="sub" id="sub"></p>
   <div class="stats">
-    <div class="stat"><div class="l">Tổng thu</div><div class="v" id="thu"></div></div>
-    <div class="stat"><div class="l">Đã chi</div><div class="v" id="chi"></div></div>
-    <div class="stat con"><div class="l">Còn lại</div><div class="v" id="con"></div></div>
+    <div class="stat"><div class="l">Tổng thu</div><div class="v" id="thu"><span class="sk" style="width:118px"></span></div></div>
+    <div class="stat"><div class="l">Đã chi</div><div class="v" id="chi"><span class="sk" style="width:86px"></span></div></div>
+    <div class="stat con"><div class="l">Còn lại</div><div class="v" id="con"><span class="sk" style="width:118px"></span></div></div>
   </div>
   <div class="search">
     <input id="q" type="search" placeholder="Gõ tên hoặc số tiền để tìm…" autocomplete="off">
     <div class="tabs">
-      <button class="tab on" data-t="ungHo" id="t1"></button>
-      <button class="tab" data-t="chi" id="t2"></button>
+      <button class="tab on" data-t="ungHo" id="t1">Ghi danh</button>
+      <button class="tab" data-t="chi" id="t2">Khoản chi</button>
     </div>
   </div>
   <div class="sum" id="sum"></div>
-  <div id="list"></div>
+  <div id="list"><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:130px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:110px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:150px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:120px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:140px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div><div class="row"><div class="s"></div><div class="b"><span class="sk" style="width:100px"></span><br><span class="sk sm" style="width:170px"></span></div><div class="a"><span class="sk" style="width:84px"></span></div></div></div>
   <div class="foot" id="foot"></div>
   </div>
 </div>
@@ -121,7 +129,6 @@
     veFoot();
     if (!lanDau && cu === JSON.stringify([D.ungHo, D.chi, D.ten, D.stk, D.lienHe])) return;
     daVe = true;
-    $('loading').style.display = 'none'; $('app').style.display = '';
     var tongThu = total(D.ungHo), tongChi = total(D.chi);
     $('ten').textContent = D.ten || 'Sao kê quỹ ủng hộ';
     document.title = D.ten || document.title;
@@ -257,7 +264,7 @@
       hien(d);
     }).catch(function () {
       if (++layLoi < 3) { setTimeout(laySoLieu, 1500 * layLoi); return; }
-      if (!daVe) $('loading').textContent = 'Không tải được số liệu. Kiểm tra mạng rồi tải lại trang.';
+      if (!daVe) $('list').innerHTML = '<div class="empty">Không tải được số liệu. Kiểm tra mạng rồi tải lại trang.</div>';
     });
   }
   laySoLieu();
