@@ -36,12 +36,14 @@
   .lamps{display:flex;justify-content:space-between;align-items:flex-end;height:46px;margin:6px 2px 12px;padding:0 4px;border-bottom:2px solid #dadce0}
   .lamp{position:relative;width:14px;height:40px}
   .lamp:before{content:"";position:absolute;left:6px;bottom:0;width:2px;height:34px;background:#9aa0a6}
-  .lamp:after{content:"";position:absolute;left:3px;top:0;width:8px;height:8px;border-radius:50%;background:#dadce0;animation:on .5s ease-out forwards;animation-delay:calc(var(--i)*.12s + .2s)}
+  .lamp:after{content:"";position:absolute;left:3px;top:0;width:8px;height:8px;border-radius:50%;background:#dadce0;animation:on .5s ease-out forwards,tw var(--d,2.4s) ease-in-out infinite alternate;animation-delay:calc(var(--i)*.12s + .2s),calc(var(--i)*.12s + 1s + var(--r,0s))}
+  @keyframes tw{from{background:#fbbc04;box-shadow:0 0 6px 3px rgba(251,188,4,.55),0 0 18px 8px rgba(251,188,4,.2)}to{background:#fdd663;box-shadow:0 0 3px 1px rgba(251,188,4,.35),0 0 8px 3px rgba(251,188,4,.1)}}
+  #fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
   @keyframes on{to{background:#fbbc04;box-shadow:0 0 6px 3px rgba(251,188,4,.55),0 0 18px 8px rgba(251,188,4,.2)}}
   .fade{opacity:0;transform:translateY(6px);animation:fi .35s ease-out forwards}
   @keyframes fi{to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.lamp:after,.fade{animation-duration:.01s!important;animation-delay:0s!important}}
-</style></head><body><div class="wrap">
+  @media (prefers-reduced-motion:reduce){.lamp:after,.fade{animation:none!important;opacity:1;transform:none}.lamp:after{background:#fbbc04!important}#fw{display:none}}
+</style></head><body><canvas id="fw"></canvas><div class="wrap">
   <h1 id="ten">Dự án Ánh sáng nông thôn - Thôn Gò Cao</h1>
   <div class="lamps" id="lamps"></div>
   <div id="loading" class="empty">Đang tải số liệu…</div>
@@ -152,10 +154,45 @@
     });
   });
   render();
+  setTimeout(phaoHoa, 400);
+  }
+
+  function phaoHoa() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cv = $('fw'), cx = cv.getContext && cv.getContext('2d');
+    if (!cx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.scale(dpr, dpr);
+    var mau = ['#f9ab00', '#e8710a', '#d93025', '#e52592', '#1e8e3e', '#1a73e8'];
+    var ps = [], lanBan = 0, tong = 5, t0 = performance.now(), last = t0, ketThuc = 0;
+    function ban() {
+      var x = W * (0.2 + Math.random() * 0.6), y = H * (0.12 + Math.random() * 0.25);
+      var c = mau[Math.floor(Math.random() * mau.length)], n = 28 + Math.floor(Math.random() * 10);
+      for (var i = 0; i < n; i++) {
+        var g = (Math.PI * 2 * i) / n + Math.random() * 0.2, v = 1.2 + Math.random() * 1.6;
+        ps.push({ x: x, y: y, vx: Math.cos(g) * v, vy: Math.sin(g) * v, a: 1, c: Math.random() < 0.3 ? '#fbbc04' : c });
+      }
+    }
+    (function ve(t) {
+      var dt = Math.min(3, (t - last) / 16.7); last = t;
+      if (lanBan < tong && t - t0 > lanBan * 550) { ban(); lanBan++; }
+      cx.clearRect(0, 0, W, H);
+      for (var i = ps.length - 1; i >= 0; i--) {
+        var p = ps[i];
+        p.vx *= Math.pow(0.97, dt); p.vy = p.vy * Math.pow(0.97, dt) + 0.035 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.a -= 0.012 * dt;
+        if (p.a <= 0) { ps.splice(i, 1); continue; }
+        cx.globalAlpha = p.a; cx.strokeStyle = p.c; cx.lineWidth = 2.2; cx.lineCap = 'round';
+        cx.beginPath(); cx.moveTo(p.x - p.vx * 3, p.y - p.vy * 3); cx.lineTo(p.x, p.y); cx.stroke();
+      }
+      if (ps.length || lanBan < tong) requestAnimationFrame(ve);
+      else { cx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+    })(t0);
+    setTimeout(function () { cv.style.display = 'none'; }, 9000);
   }
   var $ = function (id) { return document.getElementById(id); };
   var lampHtml = '';
-  for (var li = 0; li < 12; li++) lampHtml += '<div class="lamp" style="--i:' + li + '"></div>';
+  for (var li = 0; li < 12; li++) lampHtml += '<div class="lamp" style="--i:' + li + ';--d:' + (1.6 + Math.random() * 1.8).toFixed(2) + 's;--r:' + (Math.random() * 1.5).toFixed(2) + 's"></div>';
   $('lamps').innerHTML = lampHtml;
   var vid = '';
   try {
