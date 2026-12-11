@@ -162,7 +162,7 @@
     var label = tab === 'ungHo' ? 'lượt ủng hộ' : 'khoản chi';
     $('sum').innerHTML = q
       ? 'Tìm thấy <b>' + rs.length + '</b> ' + label + ', cộng <b>' + money(total(rs)) + '</b>'
-      : (tab === 'ungHo' ? 'Mỗi đóng góp là một ngọn đèn cho đường làng. Xin chân thành cảm ơn!' : '<b>' + rs.length + '</b> ' + label);
+      : (tab === 'ungHo' ? 'Mỗi đóng góp là một tia sáng cho thôn xóm. Xin chân thành cảm ơn!' : '<b>' + rs.length + '</b> ' + label);
     if (!rs.length) { $('list').innerHTML = '<div class="empty">Không tìm thấy. Thử gõ ít chữ hơn, ví dụ chỉ một tên.</div>'; return; }
     var hieuUng = anim; anim = false;
     var cls = function (i) { return hieuUng && i < 25 ? ' fade" style="animation-delay:' + (i * 0.04).toFixed(2) + 's' : ''; };
